@@ -38,6 +38,7 @@ h1{margin:0;font-size:clamp(2rem,4vw,3.1rem);letter-spacing:-.04em;line-height:1
 .room-head{height:57px;padding:.45rem .55rem;background:#faf9fc;border-bottom:1px solid var(--line);font-size:.84rem;text-align:center}.room-head small{display:block;font-size:.72rem}.room-column{border-left:1px solid var(--line);min-width:0}
 .time-stack>time{display:block;height:calc(var(--quarter)*4);font:.74rem monospace;text-align:center;color:var(--muted);padding-top:.18rem;border-bottom:1px solid var(--line)}
 .slot-stack{height:calc(var(--quarter)*44);position:relative}
+.occupied-slot{height:calc(var(--quarter)*2);border-bottom:1px solid var(--line)}
 button.free-slot{width:100%;height:calc(var(--quarter)*2);min-height:0;display:block;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:transparent;font-size:.68rem}
 button.free-slot:hover,button.free-slot:focus-visible{background:var(--soft);color:var(--accent)}
 .calendar-booking{position:absolute;inset-inline:.26rem;top:calc(var(--start)*var(--quarter));height:calc(var(--units)*var(--quarter));pointer-events:none}.calendar-booking button{pointer-events:auto;height:100%;min-height:0;display:block;text-align:left;overflow:hidden;width:100%;padding:0 .34rem;font-size:.74rem;background:#e8e2fc;border-color:#ab9add;color:#302067}

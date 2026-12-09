@@ -28,12 +28,16 @@ const bookingsOn = state => state.bookings.filter(row => row.day === state.day).
 export function apply(state, action, input) {
   if (action === 'room-filter') {
     state.visibleRoom = get(rooms, input.id, 'room').id;
+    if (state.draftSlot?.room !== state.visibleRoom) state.draftSlot = null;
     return `Showing ${get(rooms, state.visibleRoom).name}.`;
   }
   if (action === 'slot') {
     const [room, value] = input.id.split(':');
     get(rooms, room, 'room');
     const start = whole(value, 'Start time', open, close - 15);
+    requireThat(!state.bookings.some(booking => !booking.canceled && booking.room === room &&
+      booking.day === state.day && start >= booking.start && start < booking.start + booking.duration),
+    'That start time is already occupied.');
     state.draftSlot = { room, start };
     state.editing = '';
     return `Start time set to ${clock(start)}.`;
@@ -90,6 +94,8 @@ export function view(state) {
   const starts=Array.from({length:22},(_,i)=>open+30*i);
   const activeRoom=state.visibleRoom||'a';
   const room=selected?.room??state.draftSlot?.room;
+  const booked = (roomId, start) => day.some(item => !item.canceled && item.room === roomId &&
+    start >= item.start && start < item.start + item.duration);
   return `<header class="booking-head"><h1>Room calendar</h1>
       ${form('day',[field('day','Schedule date',{type:'date',value:state.day})],'Show day')}</header>
     <div class="calendar-layout"><section class="calendar" aria-labelledby="day-title"><header><h2 id="day-title">${cell(state.day)}</h2>
@@ -97,7 +103,8 @@ export function view(state) {
       <div class="room-switch" aria-label="Visible room">${rooms.map(row=>button('room-filter',row.name,row.id,activeRoom===row.id?'primary':'')).join('')}</div>
       <div class="day-grid"><div class="time-col"><div class="room-head">Time</div><div class="time-stack">${hours.map(hr=>`<time>${clock(hr)}</time>`).join('')}</div></div>
       ${rooms.map(row=>`<div class="room-column ${row.id===activeRoom?'is-open':''}"><div class="room-head"><strong>${cell(row.name)}</strong><small>${cell(row.info)}</small></div>
-        <div class="slot-stack">${starts.map(start=>button('slot',`${row.name} ${clock(start)}`,`${row.id}:${start}`,'free-slot')).join('')}
+        <div class="slot-stack">${starts.map(start=>booked(row.id,start)?'<div aria-hidden="true" class="occupied-slot"></div>':
+          button('slot',`${row.name} ${clock(start)}`,`${row.id}:${start}`,'free-slot')).join('')}
         ${day.filter(booking=>booking.room===row.id&&!booking.canceled).map(booking=>`<div class="calendar-booking"
           style="--start:${(booking.start-open)/15};--units:${booking.duration/15}">
           ${button('edit',`${booking.name} · ${clock(booking.start)}`,booking.id)}</div>`).join('')}</div></div>`).join('')}
