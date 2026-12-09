@@ -26,13 +26,28 @@ const clock = value => [Math.floor(value / 60), value % 60].map(n => String(n).p
 const bookingsOn = state => state.bookings.filter(row => row.day === state.day).sort((a, b) => a.start - b.start);
 
 export function apply(state, action, input) {
+  if (action === 'room-filter') {
+    state.visibleRoom = get(rooms, input.id, 'room').id;
+    return `Showing ${get(rooms, state.visibleRoom).name}.`;
+  }
+  if (action === 'slot') {
+    const [room, value] = input.id.split(':');
+    get(rooms, room, 'room');
+    const start = whole(value, 'Start time', open, close - 15);
+    state.draftSlot = { room, start };
+    state.editing = '';
+    return `Start time set to ${clock(start)}.`;
+  }
+
   if (action === 'day') {
     state.day = date(input.day);
     state.editing = '';
+    state.draftSlot = null;
     return `Showing ${state.day}.`;
   }
   if (action === 'clear') {
     state.editing = '';
+    state.draftSlot = null;
     return 'New booking form opened.';
   }
   if (action === 'cancel' || action === 'edit') {
@@ -63,36 +78,44 @@ export function apply(state, action, input) {
   else state.bookings.push({ id, ...record });
   state.day = day;
   state.editing = '';
+  state.draftSlot = null;
+  state.visibleRoom = room;
   return `${id} ${previous ? 'rescheduled' : 'booked'}.`;
 }
 
 export function view(state) {
-  const day = bookingsOn(state);
-  const active = day.filter(row => !row.canceled);
-  const selected = state.bookings.find(row => row.id === state.editing);
-  return {
-    facts: [['Selected day', state.day], ['Active bookings', active.length], ['Hours booked', String(active.reduce((sum, row) => sum + row.duration, 0) / 60)]],
-    panels: [
-      { title: 'Room schedule', hint: 'Choose any date. Adjacent sessions share a boundary.',
-        content: form('day', [field('day', 'Schedule date', { type: 'date', value: state.day })], 'Show day') +
-          rooms.map(room => `<div class="room"><h3>${cell(room.name)} <small>${cell(room.info)}</small></h3>` +
-            table(['Session', 'Hours', 'Booking', 'Actions'], day.filter(row => row.room === room.id).map(row => [
-              cell(row.name), `${clock(row.start)}–${clock(row.start + row.duration)}`,
-              row.canceled ? badge('Canceled') : cell(row.id),
-              row.canceled ? 'Time released' : `${button('edit', 'Move', row.id)} ${button('cancel', 'Cancel', row.id)}`,
-            ]), 'No bookings for this room.') + '</div>').join('') +
-          `<div class="toolbar">${button('export', 'Download schedule')}</div>` },
-      { title: selected ? `Move ${selected.id}` : 'Book a room', hint: 'Studio hours are 08:00–19:00.',
-        content: form('book', [
-          field('name', 'Session name', { value: selected?.name }),
-          select('room', 'Room', rooms.map(room => [room.id, room.name]), selected?.room),
-          field('day', 'Booking date', { type: 'date', value: selected?.day ?? state.day }),
-          field('start', 'Start time', { type: 'time', value: selected ? clock(selected.start) : '10:00' }),
-          field('duration', 'Duration (minutes)', { type: 'number', min: 15, value: selected?.duration ?? 60 }),
-        ], selected ? 'Save new time' : 'Book session', selected?.id ?? '') + (selected ? `<div class="toolbar">${button('clear', 'Done editing')}</div>` : '') },
-    ],
-  };
+  const day=bookingsOn(state);
+  const selected=state.bookings.find(row=>row.id===state.editing);
+  const hours=Array.from({length:11},(_,i)=>open+60*i);
+  const starts=Array.from({length:22},(_,i)=>open+30*i);
+  const activeRoom=state.visibleRoom||'a';
+  const room=selected?.room??state.draftSlot?.room;
+  return `<header class="booking-head"><h1>Room calendar</h1>
+      ${form('day',[field('day','Schedule date',{type:'date',value:state.day})],'Show day')}</header>
+    <div class="calendar-layout"><section class="calendar" aria-labelledby="day-title"><header><h2 id="day-title">${cell(state.day)}</h2>
+      <span>08:00–19:00</span></header>
+      <div class="room-switch" aria-label="Visible room">${rooms.map(row=>button('room-filter',row.name,row.id,activeRoom===row.id?'primary':'')).join('')}</div>
+      <div class="day-grid"><div class="time-col"><div class="room-head">Time</div><div class="time-stack">${hours.map(hr=>`<time>${clock(hr)}</time>`).join('')}</div></div>
+      ${rooms.map(row=>`<div class="room-column ${row.id===activeRoom?'is-open':''}"><div class="room-head"><strong>${cell(row.name)}</strong><small>${cell(row.info)}</small></div>
+        <div class="slot-stack">${starts.map(start=>button('slot',`${row.name} ${clock(start)}`,`${row.id}:${start}`,'free-slot')).join('')}
+        ${day.filter(booking=>booking.room===row.id&&!booking.canceled).map(booking=>`<div class="calendar-booking"
+          style="--start:${(booking.start-open)/15};--units:${booking.duration/15}">
+          ${button('edit',`${booking.name} · ${clock(booking.start)}`,booking.id)}</div>`).join('')}</div></div>`).join('')}
+      </div></section>
+      <aside class="booking-pad"><h2>${selected?`Move ${selected.id}`:'Book a room'}</h2><p>Choose a time on the calendar or enter a start below.</p>
+      ${form('book',[field('name','Session name',{value:selected?.name}),select('room','Room',rooms.map(row=>[row.id,row.name]),room),
+        field('day','Booking date',{type:'date',value:selected?.day??state.day}),
+        field('start','Start time',{type:'time',value:selected?clock(selected.start):state.draftSlot?clock(state.draftSlot.start):'10:00'}),
+        field('duration','Duration (minutes)',{type:'number',min:15,value:selected?.duration??60})],
+        selected?'Save new time':'Book session',selected?.id??'')}
+      ${selected?`<div class="toolbar">${button('clear','Done editing')}</div>`:''}</aside></div>
+      <section class="agenda"><header><h2>Day agenda</h2>${button('export','Download schedule')}</header>
+      ${table(['Session','Room','Hours','Booking','Actions'],day.map(row=>[
+      cell(row.name),cell(get(rooms,row.room).name),`${clock(row.start)}–${clock(row.start+row.duration)}`,row.canceled?badge('Canceled'):cell(row.id),
+      row.canceled?'Time released':`${button('edit','Move',row.id)} ${button('cancel','Cancel',row.id)}`,
+      ]),'No bookings on this date.')}</section>`;
 }
+
 export function exportRows(state) {
   return { name: 'studio-' + state.day, rows: [['Booking', 'Room', 'Session', 'Date', 'Start', 'End', 'Timezone', 'State'],
     ...bookingsOn(state).map(row => [row.id, get(rooms, row.room).name, row.name, row.day, clock(row.start), clock(row.start + row.duration), 'Asia/Dhaka', row.canceled ? 'Canceled' : 'Booked'])] };
