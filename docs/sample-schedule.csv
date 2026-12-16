@@ -1,0 +1,7 @@
+"Booking","Room","Session","People","Date","Start","End","Timezone","State"
+"BK-001","Room A","Ceramics lookbook","4","2026-10-15","09:00","10:00","Asia/Dhaka","Canceled"
+"BK-005","Room A","Video interview","3","2026-10-15","10:00","11:45","Asia/Dhaka","Booked"
+"BK-006","Room B","Blackout test","5","2026-10-15","10:15","11:45","Asia/Dhaka","Booked"
+"BK-003","Room B","Product flat-lay","3","2026-10-15","11:45","12:45","Asia/Dhaka","Booked"
+"BK-004","Room A","Team portraits","7","2026-10-15","11:45","12:45","Asia/Dhaka","Booked"
+"BK-002","Room B","Portrait session","2","2026-10-15","13:00","14:30","Asia/Dhaka","Booked"
