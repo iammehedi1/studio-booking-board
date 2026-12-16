@@ -17,7 +17,7 @@ Shared-room calendars break on a handful of rules: two sessions overlapping in t
 ```sh
 git clone https://github.com/iammehedi1/studio-booking-board.git
 cd studio-booking-board
-npm test          # 16 tests, no dependencies to install
+npm test          # 20 tests, no dependencies to install
 npm start         # serves on http://127.0.0.1:11704
 ```
 
@@ -63,6 +63,7 @@ flowchart LR
 - **Moves exclude themselves.** Rescheduling checks every other live booking, so shifting a session by 30 minutes into part of its own old slot is allowed.
 - **Cancel releases time.** Canceled bookings stay in the agenda and CSV but no longer block the slot.
 - **Validate, then mutate**, and the page commits each action to a `structuredClone` only on success.
+- **Saved data is checked.** On load, a stored state is used only if it has the shape the view expects; anything else falls back to the example data with a notice. State saved by 1.0.0 (bookings without people counts) still loads.
 
 ## Business rules
 
@@ -80,7 +81,7 @@ flowchart LR
 
 | Check | Where | Version |
 |---|---|---|
-| `npm run coverage` (node:test, 16 tests incl. shared `ui.mjs` parser and CSV tests) | local and CI | Node 22 (CI), Node 23 (local) |
+| `npm run coverage` (node:test, 20 tests incl. shared `ui.mjs` parser, CSV and saved-state tests) | local and CI | Node 22 (CI), Node 24 (local) |
 | `npm run sample` + `git diff --exit-code docs/` | CI | Node 22 |
 | Browser: 1440x900 and 390x844, tab order, focus ring, 44px targets, contrast, slot-to-booking flow | local and published Pages URL | Playwright Chromium |
 | `impeccable detect` design lint | local and published Pages URL | |

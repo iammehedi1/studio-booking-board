@@ -82,6 +82,23 @@ test('view escapes session names', () => {
   assert.ok(!view(state).includes('<img src=x'));
 });
 
+test('view escapes stored people counts', () => {
+  const state = seed();
+  state.bookings[0].people = '<img src=x onerror=alert(1)>';
+  const html = view(state);
+  assert.ok(!html.includes('<img src=x'));
+  assert.ok(html.includes('&lt;img src=x'));
+});
+
+test('view escapes the edited booking id in the heading', () => {
+  const state = seed();
+  state.bookings[0].id = '<svg onload=alert(1)>';
+  state.editing = state.bookings[0].id;
+  const html = view(state);
+  assert.ok(!html.includes('<svg onload='));
+  assert.ok(html.includes('&lt;svg onload='));
+});
+
 test('property: 300 random sessions never leave two live bookings overlapping in one room', () => {
   const days = [demoDay, '2026-10-16'];
   for (let run = 1; run <= 300; run++) {

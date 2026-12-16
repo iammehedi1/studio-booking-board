@@ -12,13 +12,30 @@ const feedback = document.querySelector('#feedback');
 const storageKey = 'demo:' + project.slug + ':v1';
 let state = readState();
 
+// localStorage can be edited outside the page, so only a state the view understands is loaded.
+function usableState(data) {
+  if (!data || typeof data.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.day)) return false;
+  if (!Number.isSafeInteger(data.next) || data.next < 1 || !Array.isArray(data.bookings)) return false;
+  if (data.draftSlot != null && (!project.rooms.some(room => room.id === data.draftSlot.room) ||
+    !Number.isSafeInteger(data.draftSlot.start))) return false;
+  if (data.visibleRoom !== undefined && !project.rooms.some(room => room.id === data.visibleRoom)) return false;
+  return data.bookings.every(row => row && typeof row.id === 'string' && typeof row.name === 'string' &&
+    typeof row.day === 'string' && Number.isSafeInteger(row.start) && Number.isSafeInteger(row.duration) &&
+    (row.people === undefined || Number.isSafeInteger(row.people)) && typeof row.canceled === 'boolean' &&
+    project.rooms.some(room => room.id === row.room));
+}
+
 function readState() {
+  const fallback = 'Saved demo data could not be read. The example data has been loaded.';
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved && saved.version === 1) return saved.data;
+    const raw = localStorage.getItem(storageKey);
+    if (raw === null) return project.seed();
+    const saved = JSON.parse(raw);
+    if (saved?.version === 1 && usableState(saved.data)) return saved.data;
   } catch {
-    announce('Saved demo data could not be read. The example data has been loaded.', 'error');
+    // fall through to the notice and the example data
   }
+  announce(fallback, 'error');
   return project.seed();
 }
 

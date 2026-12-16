@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Escape the people count and the edited booking id in `project.view`. Both were interpolated into the agenda/heading unescaped, so a saved state written outside the page could inject markup; session names were already escaped.
+- Only load a saved state that matches the shape the view expects. An unreadable or malformed payload now shows the example data with a notice instead of failing on the first render; state saved by 1.0.0 (no people counts) still loads.
+- Tests: 16 to 20 (two view-escaping tests, two saved-state tests in `app.test.mjs`).
+
 ## 1.1.0 - 2026-12-16
 
 - Room capacity: each booking records the number of people and is refused if the room is too small; shown in the agenda and CSV.

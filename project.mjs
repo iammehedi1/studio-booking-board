@@ -115,7 +115,7 @@ export function view(state) {
           style="--start:${(booking.start-open)/15};--units:${booking.duration/15}">
           ${button('edit',`${booking.name} · ${clock(booking.start)}`,booking.id)}</div>`).join('')}</div></div>`).join('')}
       </div></section>
-      <aside class="booking-pad"><h2>${selected?`Move ${selected.id}`:'Book a room'}</h2><p>Choose a time on the calendar or enter a start below.</p>
+      <aside class="booking-pad"><h2>${selected?`Move ${cell(selected.id)}`:'Book a room'}</h2><p>Choose a time on the calendar or enter a start below.</p>
       ${form('book',[field('name','Session name',{value:selected?.name}),select('room','Room',rooms.map(row=>[row.id,row.name]),room),
         field('day','Booking date',{type:'date',value:selected?.day??state.day}),
         field('start','Start time',{type:'time',step:900,value:selected?clock(selected.start):state.draftSlot?clock(state.draftSlot.start):'10:00'}),
@@ -125,7 +125,7 @@ export function view(state) {
       ${selected?`<div class="toolbar">${button('clear','Done editing')}</div>`:''}</aside></div>
       <section class="agenda"><header><h2>Day agenda</h2>${button('export','Download schedule')}</header>
       ${table(['Session','Room','Hours','People','Booking','Actions'],day.map(row=>[
-      cell(row.name),cell(get(rooms,row.room).name),`${clock(row.start)}–${clock(row.start+row.duration)}`,row.people??'',row.canceled?badge('Canceled'):cell(row.id),
+      cell(row.name),cell(get(rooms,row.room).name),`${clock(row.start)}–${clock(row.start+row.duration)}`,cell(row.people??''),row.canceled?badge('Canceled'):cell(row.id),
       row.canceled?'Time released':`${button('edit','Move',row.id)} ${button('cancel','Cancel',row.id)}`,
       ]),'No bookings on this date.')}</section>`;
 }
