@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1 - 2026-12-17
 
 - Escape the people count and the edited booking id in `project.view`. Both were interpolated into the agenda/heading unescaped, so a saved state written outside the page could inject markup; session names were already escaped.
 - Only load a saved state that matches the shape the view expects. An unreadable or malformed payload now shows the example data with a notice instead of failing on the first render; state saved by 1.0.0 (no people counts) still loads.

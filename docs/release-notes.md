@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## v1.1.1 - 2026-12-17
 
 - Audit fixes, not yet committed or released: `project.view` now escapes the people count and the edited booking id (both were unescaped HTML sinks for a saved state written outside the page), and `app.mjs` only loads saved state that matches the shape the view expects. A malformed payload falls back to the example data with a notice; state saved by 1.0.0 still loads.
 - Local checks (macOS, Node 24.24.0): `npm test` 20 tests pass; `npm run coverage` 20 tests pass, line coverage project.mjs 88.24% and ui.mjs 95.00%; `npm run sample` leaves `docs/` unchanged. Playwright Chromium at 1440x900 and 390x844: seeded booking/move/cancel/export/reload flows, corrupt-state fallback, a 1.0.0-shaped state and a crafted saved booking id rendering as text. The only console entry is the static server's `/favicon.ico` 404; there are no page errors.
